@@ -26,12 +26,11 @@ class FileHelper
         if ($this->error) {
             return false;
         }
-        if (shell_exec("cp " . escapeshellarg($this->sourceFile) . " " . escapeshellarg($this->outputFile))) {
-            return true;
-        } else {
+        if (!is_file($this->sourceFile) || !@copy($this->sourceFile, $this->outputFile)) {
             $this->error = "Could not copy file $this->sourceFile to $this->outputFile";
+            return false;
         }
-        return false;
+        return true;
     }
 
     public function move(): bool
@@ -39,12 +38,11 @@ class FileHelper
         if ($this->error) {
             return false;
         }
-        if (shell_exec("mv $this->sourceFile $this->outputFile")) {
-            return true;
-        } else {
+        if (!$this->movePath($this->sourceFile, $this->outputFile)) {
             $this->error = "Could not move file $this->sourceFile to $this->outputFile";
+            return false;
         }
-        return false;
+        return true;
     }
 
     public function delete(): bool
@@ -52,26 +50,61 @@ class FileHelper
         if ($this->error) {
             return false;
         }
-        if (shell_exec("rm $this->sourceFile")) {
-            return true;
-        } else {
-            $this->error = "Could not move file $this->sourceFile to $this->outputFile";
+        if (is_dir($this->sourceFile) && !is_link($this->sourceFile)) {
+            $this->error = "Could not delete file $this->sourceFile";
+            return false;
         }
-        return false;
+        if ((!is_file($this->sourceFile) && !is_link($this->sourceFile)) || !@unlink($this->sourceFile)) {
+            $this->error = "Could not delete file $this->sourceFile";
+            return false;
+        }
+        return true;
     }
 
-    public function moveAndEncrypt():bool
+    public function moveAndEncrypt(): bool
     {
         if ($this->error) {
             return false;
         }
-        if (shell_exec("mv $this->sourceFile $this->outputFile")) {
-            return $this->encrypt() !== false;
-        } else {
-            $this->error = "Could not move file $this->sourceFile to $this->outputFile";
+        if ($this->encrypt() === false) {
             return false;
         }
-        
+        if ($this->sourceFile === $this->outputFile || !file_exists($this->sourceFile)) {
+            return true;
+        }
+        if (!@unlink($this->sourceFile)) {
+            $this->error = "Could not remove source file after encryption $this->sourceFile";
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Move one file. rename() replaces an existing file on Unix.
+     * A cross-device failure falls back to copy and unlink, which is what mv does.
+     * Directories are not moved.
+     */
+    private function movePath(string $source, string $destination): bool
+    {
+        if ($source === $destination) {
+            return is_file($source) || is_link($source);
+        }
+        if (is_dir($source) && !is_link($source)) {
+            return false;
+        }
+
+        error_clear_last();
+        if (@rename($source, $destination)) {
+            return true;
+        }
+
+        $last = error_get_last();
+        $message = is_array($last) ? strtolower($last['message']) : '';
+        if (!str_contains($message, 'cross-device') || !is_file($source) || !@copy($source, $destination)) {
+            return false;
+        }
+
+        return @unlink($source);
     }
 
     /**

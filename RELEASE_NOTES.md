@@ -2,6 +2,20 @@
 
 ---
 
+# Version 1.1.1 — FileHelper shell removal
+
+**Release date:** 11 December 2026
+**Tag:** not published
+**Packagist:** not published
+
+### Fixed
+
+- `FileHelper::copy()`, `move()`, `delete()`, and `moveAndEncrypt()` use PHP `copy()`, `rename()`, and `unlink()`. Paths are no longer interpolated into a shell command.
+- `moveAndEncrypt()` encrypts first. The source file is removed only after encryption succeeds.
+- `delete()` does not remove directories. `move()` still replaces an existing destination file on Unix. A cross-device `rename()` falls back to copy and unlink.
+
+---
+
 # Version 1.1.0 — Schema validation types
 
 **Release date:** 15 July 2026  
