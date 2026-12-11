@@ -5,14 +5,17 @@
 # Version 1.1.1 — FileHelper shell removal
 
 **Release date:** 11 December 2026
-**Tag:** not published
-**Packagist:** not published
+**Tag:** `1.1.1`
+**Packagist:** [`gemvc/helper`](https://packagist.org/packages/gemvc/helper)
 
 ### Fixed
 
 - `FileHelper::copy()`, `move()`, `delete()`, and `moveAndEncrypt()` use PHP `copy()`, `rename()`, and `unlink()`. Paths are no longer interpolated into a shell command.
-- `moveAndEncrypt()` encrypts first. The source file is removed only after encryption succeeds.
-- `delete()` does not remove directories. `move()` still replaces an existing destination file on Unix. A cross-device `rename()` falls back to copy and unlink.
+- Public signatures are unchanged: `copy(): bool`, `move(): bool`, `delete(): bool`, `moveAndEncrypt(): bool`.
+- A successful `copy()`, `move()`, or `delete()` now returns `true`. On 1.1.0, `shell_exec()` returned null when `cp`, `mv`, or `rm` printed nothing, so a filesystem change that had already happened was reported as `false`.
+- `moveAndEncrypt()` encrypts first. The source file is removed only after encryption succeeds. If encryption fails, the source file is left in place.
+- `delete()` does not remove directories. On Unix, `move()` still replaces an existing destination file. On Windows, PHP `rename()` does not replace an existing destination; `move()` returns `false` and leaves both files.
+- If `rename()` fails with a cross-device error, `move()` falls back to copy and unlink. That fallback was not tested across two real filesystems.
 
 ---
 
