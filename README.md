@@ -69,23 +69,4 @@ composer test
 composer phpstan
 ```
 
-## Release workflow (v1)
-
-1. Copy this folder into a clone of `github.com/gemvc/helper`
-2. Tag and publish **1.0.0** on Packagist
-3. Update `gemvc/library` to require `gemvc/helper: ^1.0` and remove `src/helper/`
-
-## v1.0 changes
-
-- Lift-and-shift from `gemvc/library/src/helper/` (14 files, same namespace)
-- `ProjectHelper::getLibrarySystemPagesPath()` resolves `gemvc/library` via `InstalledVersions`
-
-Future cleanup (TraceKit legacy removal, etc.) happens in this package only.
-
-## Push to GitHub (your workflow)
-
-1. Create repo `github.com/gemvc/helper`
-2. Copy **all contents** of this staging folder into the clone (repo root = package root; local folder name `gemvc-helper/` in the monorepo is only for staging)
-3. `composer install` then `composer test` && `composer phpstan`
-4. Tag **v1.0.0** and publish to Packagist as `gemvc/helper`
-5. In `gemvc/library` release **5.8.1**: add `"gemvc/helper": "^1.0"`, remove `src/helper/` and `Gemvc\Helper\` autoload, run `composer update` and full test suite
+Current release is **1.1.1**. See [RELEASE_NOTES.md](RELEASE_NOTES.md). Library **5.22.4** requires `gemvc/helper: ^1.1`.
