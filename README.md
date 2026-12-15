@@ -70,3 +70,13 @@ composer phpstan
 ```
 
 Current release is **1.1.1**. See [RELEASE_NOTES.md](RELEASE_NOTES.md). Library **5.22.4** requires `gemvc/helper: ^1.1`.
+
+## Authenticated encryption (development)
+
+The new transport-independent `Gemvc\\Helper\\Crypto\\Aes256Gcm` and `EncryptedMessage` classes can be used without gemvc/library. They require ext-openssl with AES-256-GCM support. Other helper classes retain their existing installation requirements.
+
+Use a 32-byte cryptographic key and nonempty canonical associated data. Ciphertext, 12-byte nonce and 16-byte tag remain separate raw binary strings. No HTTP framing or Base64 is imposed. The default payload limit is 1 MiB. The host must enforce nonce uniqueness through an appropriate per-key budget and rotation policy, authenticate peer context, and reject replays before side effects.
+
+Legacy CryptHelper CBC methods retain their existing wire format for compatibility but are not suitable for new authenticated-message protocols: the legacy IV is not authenticated, and the legacy crypt method does not authenticate ciphertext. Do not silently migrate or fall back from AEAD to CBC. Existing encrypted data requires an explicit migration plan.
+
+This additive API is under development; no release or production trust integration is implied.
