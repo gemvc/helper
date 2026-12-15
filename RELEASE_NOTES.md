@@ -1,5 +1,16 @@
 # gemvc/helper Release Notes
 
+# Version 1.2.0 — proposed release
+
+- Add transport-neutral `Crypto\\Aes256Gcm` and `Crypto\\EncryptedMessage` with detached binary ciphertext, 96-bit nonce and 128-bit tag.
+- Require OpenSSL for the optional AEAD API; preserve PHP 8.2 compatibility and legacy APIs.
+- Bound payload size (default 1 MiB), validate key and metadata lengths, and reject failed authentication.
+- Document legacy CBC limitations; no automatic migration or fallback.
+- Hosts remain responsible for canonical AAD, scoped keys, nonce budgets, rotation and replay protection.
+- Development CI: PHP 8.2 and 8.5, 689 tests (6 skipped), 2500 assertions, PHPStan level 9.
+
+---
+
 ---
 
 # Version 1.1.1 — FileHelper shell removal
